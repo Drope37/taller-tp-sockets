@@ -19,8 +19,8 @@ int main(int argc, char* argv[]) {
 
         protocolo.enviar_login(username);
 
-        bool es_binario;
-        protocolo.recibir_configuracion(es_binario);
+        uint8_t modo = protocolo.recibir_configuracion();
+        bool es_binario = (modo == MODE_BINARIO);
 
         return 0;
     } catch (const std::exception& e) {

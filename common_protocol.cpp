@@ -2,7 +2,6 @@
 #include <arpa/inet.h>
 #include <string>
 #include <vector>
-#include <iostream>
 
 Protocolo::Protocolo(Socket& skt) : skt(skt) {}
 
@@ -16,8 +15,27 @@ void Protocolo::enviar_login(const std::string& username) {
     skt.sendall(username.c_str(), username.size());
 }
 
-void Protocolo::recibir_configuracion(bool& es_binario) {
-    uint8_t mode = 0;
+std::string Protocolo::recibir_login() {
+    uint8_t op;
+    skt.recvall(&op, 1);
+
+    uint16_t len_be;
+    skt.recvall(&len_be, 2);
+    uint16_t len = ntohs(len_be);
+
+    std::vector<char> buffer(len);
+    skt.recvall(buffer.data(), len);
+
+    return std::string(buffer.begin(), buffer.end());
+}
+
+void Protocolo::enviar_configuracion(bool es_binario) {
+    uint8_t mode = es_binario ? MODE_BINARIO : MODE_TEXTO;
+    skt.sendall(&mode, 1);
+}
+
+uint8_t Protocolo::recibir_configuracion() {
+    uint8_t mode;
     skt.recvall(&mode, 1);
-    es_binario = (mode == MODE_BINARIO);
+    return mode;
 }

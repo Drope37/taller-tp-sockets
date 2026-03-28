@@ -14,17 +14,13 @@
 #define ID_ARMADURA_HIERRO  0x44
 
 #define OP_LOGIN            0x01
-#define OP_TIENDA           0x10
-#define OP_COMPRAR          0x11
-#define OP_VENDER           0x12
-#define OP_INVENTARIO       0x20
 #define MODE_BINARIO        0xf0
 #define MODE_TEXTO          0xf1
 
 struct Item {
     uint8_t id;
     std::string nombre;
-    uint16_t stack;
+    uint16_t stock;
     uint16_t precio_compra;
     uint16_t precio_venta;
 };
@@ -37,7 +33,10 @@ class Protocolo {
         explicit Protocolo(Socket& skt);
 
         void enviar_login(const std::string& username);
-        void recibir_configuracion(bool& es_binario);
+        uint8_t recibir_configuracion();
+
+        std::string recibir_login();
+        void enviar_configuracion(bool es_binario);
 
         Protocolo(const Protocolo&) = delete;
         Protocolo& operator=(const Protocolo&) = delete;
