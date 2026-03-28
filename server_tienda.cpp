@@ -5,9 +5,7 @@
 
 Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
     std::ifstream archivo(ruta_csv);
-    if (!archivo.is_open()) {
-        return;
-    }
+    if (!archivo.is_open()) return;
 
     std::string linea;
     while (std::getline(archivo, linea)) {
@@ -30,6 +28,45 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
             (uint16_t)std::stoul(s_compra),
             (uint16_t)std::stoul(s_venta)
         };
-        items[item.id] = item;
+        catalogo[id] = item;
     }
 }
+
+ResultadoCompraVenta Tienda::comprar(uint8_t id, std::string& nombre_out) {
+    if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
+
+    Item& item = catalogo[id];
+    nombre_out = item.nombre;
+
+    if (item.stock == 0) return STOCK_TIENDA_INSUFICIENTE;
+    if (oro_jugador < item.precio_compra) return ORO_INSUFICIENTE;
+
+    item.stock--;
+    oro_jugador -= item.precio_compra;
+    inventario_jugador[id]++;
+
+    return EXITO;
+}
+
+ResultadoCompraVenta Tienda::vender(uint8_t id, std::string& nombre_out) {
+    if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
+    if (inventario_jugador[id] == 0) {
+        nombre_out = catalogo[id].nombre;
+        return STOCK_JUGADOR_INSUFICIENTE;
+    }
+
+    Item& item = catalogo[id];
+    nombre_out = item.nombre;
+
+    item.stock++;
+    oro_jugador += item.precio_venta;
+    inventario_jugador[id]--;
+
+    return EXITO;
+}
+
+uint16_t Tienda::obtener_oro() const { return oro_jugador; }
+
+const std::map<uint8_t, Item>& Tienda::obtener_catalogo() const { return catalogo; }
+
+std::map<uint8_t, uint16_t> Tienda::obtener_inventario() const { return inventario_jugador; }

@@ -6,16 +6,29 @@
 #include <vector>
 #include "common_protocol.h"
 
+enum ResultadoCompraVenta {
+    EXITO,
+    ORO_INSUFICIENTE,
+    STOCK_TIENDA_INSUFICIENTE,
+    STOCK_JUGADOR_INSUFICIENTE,
+    OBJETO_INVALIDO
+};
+
 class Tienda {
     private:
-        std::map<uint8_t, Item> items;
+        std::map<uint8_t, Item> catalogo;
         uint16_t oro_jugador;
-        std::map<uint8_t, uint16_t> inventario;
+        std::map<uint8_t, uint16_t> inventario_jugador;
 
     public:
         explicit Tienda(const std::string& ruta_csv);
 
+        ResultadoCompraVenta comprar(uint8_t id_objeto, std::string& nombre_out);
+        ResultadoCompraVenta vender(uint8_t id_objeto, std::string& nombre_out);
 
+        uint16_t obtener_oro() const;
+        const std::map<uint8_t, Item>& obtener_catalogo() const;
+        std::map<uint8_t, uint16_t> obtener_inventario() const;
 
         Tienda(const Tienda&) = delete;
         Tienda& operator=(const Tienda&) = delete;
