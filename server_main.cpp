@@ -30,6 +30,29 @@ int main(int argc, char* argv[]) {
 
         protocolo.enviar_modo(es_binario);
 
+        std::string argumento;
+        bool running = true;
+        while (running) {
+            uint8_t op = protocolo.recibir_comando(argumento);
+            switch (op) {
+                case OP_TIENDA:
+                    // responder con la tienda
+                    break;
+                case OP_INVENTARIO:
+                    // responder con el inventario del jugador
+                    break;
+                case OP_COMPRAR:
+                    // procesar la compra del jugador
+                    break;
+                case OP_VENDER:
+                    // procesar la venta del jugador
+                    break;
+                default:
+                    running = false;
+                    break;
+            }
+        }
+
         return 0;
     } catch (const std::exception& e) {
         std::cerr << "Error en servidor: " << e.what() << "\n";
