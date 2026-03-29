@@ -1,6 +1,5 @@
 #include <iostream>
 #include <string>
-#include <vector>
 #include "common_socket.h"
 #include "common_protocol.h"
 #include "server_tienda.h"

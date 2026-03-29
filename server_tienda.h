@@ -3,7 +3,6 @@
 
 #include <string>
 #include <map>
-#include <vector>
 #include "common_item.h"
 
 enum ResultadoCompraVenta {
@@ -20,11 +19,13 @@ class Tienda {
         uint16_t oro_jugador;
         std::map<uint8_t, uint16_t> inventario_jugador;
 
-    public:
-        explicit Tienda(const std::string& ruta_csv);
+        static std::string a_minusculas(const std::string& str);
 
         ResultadoCompraVenta comprar_por_id(uint8_t id_objeto, std::string& nombre_out);
         ResultadoCompraVenta vender_por_id(uint8_t id_objeto, std::string& nombre_out);
+
+    public:
+        explicit Tienda(const std::string& ruta_csv);
 
         ResultadoCompraVenta comprar_por_nombre(const std::string& nombre, std::string& nombre_out);
         ResultadoCompraVenta vender_por_nombre(const std::string& nombre, std::string& nombre_out);

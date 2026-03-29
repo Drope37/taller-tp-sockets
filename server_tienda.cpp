@@ -1,7 +1,6 @@
 #include "server_tienda.h"
 #include <fstream>
 #include <sstream>
-#include <iostream>
 #include <algorithm>
 
 Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
@@ -31,6 +30,12 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
         };
         catalogo[id] = item;
     }
+}
+
+std::string Tienda::a_minusculas(const std::string& s) {
+    std::string result = s;
+    std::transform(result.begin(), result.end(), result.begin(), ::tolower);
+    return result;
 }
 
 ResultadoCompraVenta Tienda::comprar_por_id(uint8_t id, std::string& nombre_out) {
@@ -67,8 +72,7 @@ ResultadoCompraVenta Tienda::vender_por_id(uint8_t id, std::string& nombre_out) 
 }
 
 ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::string& nombre_out) {
-    std::string nombre_lower = nombre;
-    std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
+    std::string nombre_lower = a_minusculas(nombre);
 
     for (auto& par : catalogo) {
         std::string cat_lower = par.second.nombre;
@@ -82,8 +86,8 @@ ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::
 }
 
 ResultadoCompraVenta Tienda::vender_por_nombre(const std::string& nombre, std::string& nombre_out) {
-    std::string nombre_lower = nombre;
-    std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
+    std::string nombre_lower = a_minusculas(nombre);
+    
     for (auto& par : catalogo) {
         std::string cat_lower = par.second.nombre;
         std::transform(cat_lower.begin(), cat_lower.end(), cat_lower.begin(), ::tolower);

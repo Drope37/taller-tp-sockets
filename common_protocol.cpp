@@ -247,6 +247,16 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         uint16_t cant_be = htons(cant_items);
         skt.sendall(&cant_be, 2);
 
+        std::vector<Item> items;
+        for (auto& par : inventario) {
+            if (par.second > 0 && catalogo.count(par.first)) {
+                items.push_back(catalogo.at(par.first));
+            }
+        }
+        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+            return a.nombre < b.nombre;
+        });
+
         for (auto& par : inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 uint8_t id = par.first;
