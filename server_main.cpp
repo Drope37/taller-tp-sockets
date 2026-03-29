@@ -16,18 +16,19 @@ int main(int argc, char* argv[]) {
         std::string ruta_csv = argv[2];
         std::string modo_str = argv[3];
         bool es_binario = (modo_str == "binario");
+        uint8_t modo = es_binario ? MODE_BINARIO : MODE_TEXTO;
 
         Tienda tienda(ruta_csv);
 
         Socket aceptador(puerto.c_str());
-        Socket peer = aceptador.accept();
+        Socket peer = aceptador.accept();   
 
-        Protocolo protocolo(peer);
+        Protocolo protocolo(peer, modo);
 
         std::string username = protocolo.recibir_login();
         std::cout << "Jugador conectado: " << username << "\n";
 
-        protocolo.enviar_configuracion(es_binario);
+        protocolo.enviar_modo(es_binario);
 
         return 0;
     } catch (const std::exception& e) {

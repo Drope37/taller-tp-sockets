@@ -1,0 +1,15 @@
+#ifndef COMMON_ITEM_H
+#define COMMON_ITEM_H
+
+#include <string>
+#include <cstdint>
+
+struct Item {
+    uint8_t id;
+    std::string nombre;
+    uint16_t stock;
+    uint16_t precio_compra;
+    uint16_t precio_venta;
+};
+
+#endif

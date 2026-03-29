@@ -15,12 +15,38 @@ int main(int argc, char* argv[]) {
         std::string username = argv[3];
 
         Socket skt(host.c_str(), puerto.c_str());
-        Protocolo protocolo(skt);
+        Protocolo protocolo(skt, 0);
 
         protocolo.enviar_login(username);
 
-        //uint8_t modo = protocolo.recibir_configuracion();
-        //bool es_binario = (modo == MODE_BINARIO);
+        uint8_t modo = protocolo.recibir_modo();
+        protocolo.set_modo(modo);
+
+        std::string linea;
+        while (std::getline(std::cin, linea)) {
+            if (linea == "salir") break;
+
+            size_t pos = linea.find(' ');
+            std::string comando, argumento;
+            if (pos == std::string::npos) {
+                comando = linea;
+                argumento = "";
+            } else {
+                comando = linea.substr(0, pos);
+                argumento = linea.substr(pos + 1);
+            }
+
+            if (comando == "tienda") {
+                // llamar al protocolo para pedir la tienda
+            } else if (comando == "inventario") {
+                // llamar al protocolo para pedir el inventario
+            } else if (comando == "comprar") {
+                // llamar al protocolo para comprar, usando argumento
+            } else if (comando == "vender") {
+                // llamar al protocolo para vender, usando argumento
+            }
+
+        }
 
         return 0;
     } catch (const std::exception& e) {

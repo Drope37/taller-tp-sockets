@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-Protocolo::Protocolo(Socket& skt) : skt(skt) {}
+Protocolo::Protocolo(Socket& skt, uint8_t modo) : skt(skt), modo(modo) {}
 
 void Protocolo::enviar_login(const std::string& username) {
     uint8_t op = OP_LOGIN;
@@ -29,13 +29,17 @@ std::string Protocolo::recibir_login() {
     return std::string(buffer.begin(), buffer.end());
 }
 
-void Protocolo::enviar_configuracion(bool es_binario) {
-    uint8_t mode = es_binario ? MODE_BINARIO : MODE_TEXTO;
-    skt.sendall(&mode, 1);
+void Protocolo::set_modo(uint8_t modo) {
+    this->modo = modo;
 }
 
-uint8_t Protocolo::recibir_configuracion() {
-    uint8_t mode;
-    skt.recvall(&mode, 1);
-    return mode;
+void Protocolo::enviar_modo(bool es_binario) {
+    uint8_t modo = es_binario ? MODE_BINARIO : MODE_TEXTO;
+    skt.sendall(&modo, 1);
+}
+
+uint8_t Protocolo::recibir_modo() {
+    uint8_t modo;
+    skt.recvall(&modo, 1);
+    return modo;
 }

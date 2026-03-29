@@ -5,6 +5,7 @@
 #include <map>
 #include <vector>
 #include "common_protocol.h"
+#include "common_item.h"
 
 enum ResultadoCompraVenta {
     EXITO,
