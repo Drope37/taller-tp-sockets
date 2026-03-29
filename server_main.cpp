@@ -65,9 +65,11 @@ int main(int argc, char* argv[]) {
                     }
                     break;
                 }
-                default:
+                case OP_SALIR:
                     running = false;
                     std::cout << "Jugador desconectado: " << username << "\n";
+                    break;
+                default:
                     break;
             }
         }

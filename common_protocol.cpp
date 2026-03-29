@@ -55,8 +55,11 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
     } else {
         std::string linea;
         char c;
+        int r = skt.recvall(&c, 1);
+        if (r <= 0) return 0x00;
         while (true) {
-            skt.recvall(&c, 1);
+            int r = skt.recvall(&c, 1);
+            if (r == 0) return 0x00;
             if (c == '\n') break;
             linea += c;
         }

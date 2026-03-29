@@ -19,6 +19,7 @@
 #define OP_INVENTARIO       0x20
 #define OP_COMPRAR          0x11
 #define OP_VENDER           0x12
+#define OP_SALIR            0x00
 #define MODE_BINARIO        0xf0
 #define MODE_TEXTO          0xf1
 
