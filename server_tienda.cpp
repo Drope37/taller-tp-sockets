@@ -67,10 +67,13 @@ ResultadoCompraVenta Tienda::vender_por_id(uint8_t id, std::string& nombre_out) 
 }
 
 ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::string& nombre_out) {
+    std::string nombre_lower = nombre;
+    std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
+
     for (auto& par : catalogo) {
-        std::string nombre_lower = par.second.nombre;
-        std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
-        if (nombre_lower == nombre) {
+        std::string cat_lower = par.second.nombre;
+        std::transform(cat_lower.begin(), cat_lower.end(), cat_lower.begin(), ::tolower);
+        if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
             return comprar_por_id(par.first, nombre_out);
         }
@@ -79,10 +82,12 @@ ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::
 }
 
 ResultadoCompraVenta Tienda::vender_por_nombre(const std::string& nombre, std::string& nombre_out) {
+    std::string nombre_lower = nombre;
+    std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
     for (auto& par : catalogo) {
-        std::string nombre_lower = par.second.nombre;
-        std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
-        if (nombre_lower == nombre) {
+        std::string cat_lower = par.second.nombre;
+        std::transform(cat_lower.begin(), cat_lower.end(), cat_lower.begin(), ::tolower);
+        if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
             return vender_por_id(par.first, nombre_out);
         }

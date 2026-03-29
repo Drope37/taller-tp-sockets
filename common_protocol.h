@@ -28,6 +28,9 @@ class Protocolo {
         Socket& skt;
         uint8_t modo;
 
+        uint8_t nombre_a_id(const std::string& nombre);
+        std::string id_a_nombre(uint8_t id);
+
     public:
         explicit Protocolo(Socket& skt, uint8_t modo);
 
