@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <map>
+#include <iostream>
 
 Protocolo::Protocolo(Socket& skt, uint8_t modo) : skt(skt), modo(modo) {}
 
@@ -109,4 +110,39 @@ void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
     }
 
     skt.sendall("\n", 1);
+}
+
+void Protocolo::recibir_tienda() {
+    std::string linea;
+    char c;
+    bool primera = true;
+
+    while (true) {
+        linea = "";
+        while (true) {
+            skt.recvall(&c, 1);
+            if (c == '\n') break;
+            linea += c;
+        }
+
+        if (linea.empty()) break;
+
+        if (primera) {
+            std::cout << "Tienda:\n";
+            primera = false;
+        }
+
+        size_t pos_paren = linea.find('(');
+        size_t pos_cierre = linea.find(')');
+        std::string nombre = linea.substr(0, pos_paren);
+        std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
+        std::string resto = linea.substr(pos_cierre + 2);
+        size_t pos_coma = resto.find(',');
+        std::string compra = resto.substr(0, pos_coma);
+        std::string venta = resto.substr(pos_coma + 1);
+
+        std::cout << "    - " << nombre << " (" << stock << ")"
+                  << " - Compra: " << compra
+                  << " - Venta: " << venta << "\n";
+    }
 }

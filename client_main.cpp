@@ -37,7 +37,8 @@ int main(int argc, char* argv[]) {
             }
 
             if (comando == "tienda") {
-                // llamar al protocolo para pedir la tienda
+                protocolo.enviar_pedido_tienda();
+                protocolo.recibir_tienda();
             } else if (comando == "inventario") {
                 // llamar al protocolo para pedir el inventario
             } else if (comando == "comprar") {

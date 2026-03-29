@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
             uint8_t op = protocolo.recibir_comando(argumento);
             switch (op) {
                 case OP_TIENDA:
-                    // responder con la tienda
+                    protocolo.enviar_tienda(tienda.obtener_catalogo());
                     break;
                 case OP_INVENTARIO:
                     // responder con el inventario del jugador
