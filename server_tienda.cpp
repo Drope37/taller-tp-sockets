@@ -20,7 +20,7 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
         std::getline(ss, s_compra, ',');
         std::getline(ss, s_venta, ',');
 
-        uint8_t id = (uint8_t)std::stoul(s_id, nullptr, 16);
+        uint8_t id = (uint8_t)std::stoul(s_id);
         Item item = {
             id,
             nombre,
@@ -50,7 +50,7 @@ ResultadoCompraVenta Tienda::comprar(uint8_t id, std::string& nombre_out) {
 
 ResultadoCompraVenta Tienda::vender(uint8_t id, std::string& nombre_out) {
     if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
-    if (inventario_jugador[id] == 0) {
+    if (inventario_jugador.find(id) == inventario_jugador.end() || inventario_jugador.at(id) == 0) {
         nombre_out = catalogo[id].nombre;
         return STOCK_JUGADOR_INSUFICIENTE;
     }

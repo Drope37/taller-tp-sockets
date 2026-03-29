@@ -2,6 +2,8 @@
 #include <arpa/inet.h>
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <map>
 
 Protocolo::Protocolo(Socket& skt, uint8_t modo) : skt(skt), modo(modo) {}
 
@@ -88,4 +90,23 @@ void Protocolo::enviar_pedido_tienda() {
         std::string msg = "tienda.contenido\n";
         skt.sendall(msg.c_str(), msg.size());
     }
+}
+
+void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
+    std::vector<Item> items;
+    for (auto& par : catalogo) {
+        items.push_back(par.second);
+    }
+    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+        return a.nombre < b.nombre;
+    });
+
+    for (auto& item : items) {
+        std::string linea = item.nombre + "(" + std::to_string(item.stock) + ")," +
+                            std::to_string(item.precio_compra) + "," +
+                            std::to_string(item.precio_venta) + "\n";
+        skt.sendall(linea.c_str(), linea.size());
+    }
+
+    skt.sendall("\n", 1);
 }

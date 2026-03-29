@@ -41,6 +41,7 @@ class Protocolo {
 
         void enviar_pedido_tienda();
 
+        void enviar_tienda(const std::map<uint8_t, Item>& catalogo);
 
         Protocolo(const Protocolo&) = delete;
         Protocolo& operator=(const Protocolo&) = delete;
