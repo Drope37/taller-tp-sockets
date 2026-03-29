@@ -43,3 +43,49 @@ uint8_t Protocolo::recibir_modo() {
     skt.recvall(&modo, 1);
     return modo;
 }
+
+uint8_t Protocolo::recibir_comando(std::string& argumento) {
+    if (this->modo == MODE_BINARIO) {
+        // TODO
+
+        return 0xFF;
+    } else {
+        std::string linea;
+        char c;
+        while (true) {
+            skt.recvall(&c, 1);
+            if (c == '\n') break;
+            linea += c;
+        }
+        size_t pos = linea.find(':');
+        if (pos == std::string::npos) {
+            if (linea == "tienda.contenido") {
+                argumento = "";
+                return OP_TIENDA;
+            } else if (linea == "inventario.contenido") {
+                argumento = "";
+                return OP_INVENTARIO;
+            }
+        } else {
+            std::string cmd = linea.substr(0, pos);
+            argumento = linea.substr(pos + 1);
+
+            if (cmd == "tienda.comprar") {
+                return OP_COMPRAR;
+            } else if (cmd == "tienda.vender") {
+                return OP_VENDER;
+            }
+        }
+    }
+    return 0xFF; // comando desconocido
+}
+
+void Protocolo::enviar_pedido_tienda() {
+    if (this->modo == MODE_BINARIO) {
+        uint8_t op = OP_TIENDA;
+        skt.sendall(&op, 1);
+    } else {
+        std::string msg = "tienda.contenido\n";
+        skt.sendall(msg.c_str(), msg.size());
+    }
+}

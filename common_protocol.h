@@ -15,6 +15,10 @@
 #define ID_ARMADURA_HIERRO  0x44
 
 #define OP_LOGIN            0x01
+#define OP_TIENDA           0x10
+#define OP_INVENTARIO       0x20
+#define OP_COMPRAR          0x11
+#define OP_VENDER           0x12
 #define MODE_BINARIO        0xf0
 #define MODE_TEXTO          0xf1
 
@@ -32,6 +36,11 @@ class Protocolo {
         void set_modo(uint8_t modo);
         void enviar_modo(bool es_binario);
         uint8_t recibir_modo();
+
+        uint8_t recibir_comando(std::string& argumento);
+
+        void enviar_pedido_tienda();
+
 
         Protocolo(const Protocolo&) = delete;
         Protocolo& operator=(const Protocolo&) = delete;
