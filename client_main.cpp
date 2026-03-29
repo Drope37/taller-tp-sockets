@@ -40,11 +40,12 @@ int main(int argc, char* argv[]) {
                 protocolo.enviar_pedido_tienda();
                 protocolo.recibir_tienda();
             } else if (comando == "inventario") {
-                // llamar al protocolo para pedir el inventario
+                protocolo.enviar_pedido_inventario();
+                protocolo.recibir_inventario();
             } else if (comando == "comprar") {
-                // llamar al protocolo para comprar, usando argumento
+                protocolo.enviar_comprar(argumento);
             } else if (comando == "vender") {
-                // llamar al protocolo para vender, usando argumento
+                protocolo.enviar_vender(argumento);
             }
 
         }

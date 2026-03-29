@@ -23,8 +23,11 @@ class Tienda {
     public:
         explicit Tienda(const std::string& ruta_csv);
 
-        ResultadoCompraVenta comprar(uint8_t id_objeto, std::string& nombre_out);
-        ResultadoCompraVenta vender(uint8_t id_objeto, std::string& nombre_out);
+        ResultadoCompraVenta comprar_por_id(uint8_t id_objeto, std::string& nombre_out);
+        ResultadoCompraVenta vender_por_id(uint8_t id_objeto, std::string& nombre_out);
+
+        ResultadoCompraVenta comprar_por_nombre(const std::string& nombre, std::string& nombre_out);
+        ResultadoCompraVenta vender_por_nombre(const std::string& nombre, std::string& nombre_out);
 
         uint16_t obtener_oro() const;
         const std::map<uint8_t, Item>& obtener_catalogo() const;

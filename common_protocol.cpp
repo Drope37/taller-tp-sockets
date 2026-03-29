@@ -93,6 +93,16 @@ void Protocolo::enviar_pedido_tienda() {
     }
 }
 
+void Protocolo::enviar_pedido_inventario() {
+    if (this->modo == MODE_BINARIO) {
+        uint8_t op = OP_INVENTARIO;
+        skt.sendall(&op, 1);
+    } else {
+        std::string msg = "inventario.contenido\n";
+        skt.sendall(msg.c_str(), msg.size());
+    }
+}
+
 void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
     std::vector<Item> items;
     for (auto& par : catalogo) {
@@ -144,5 +154,79 @@ void Protocolo::recibir_tienda() {
         std::cout << "    - " << nombre << " (" << stock << ")"
                   << " - Compra: " << compra
                   << " - Venta: " << venta << "\n";
+    }
+}
+
+void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& catalogo,
+                                    const std::map<uint8_t, uint16_t>& inventario) {
+    std::string primera = "oro:" + std::to_string(oro) + "\n";
+    skt.sendall(primera.c_str(), primera.size());
+
+    std::vector<Item> items;
+    for (auto& par : inventario) {
+        if (par.second > 0 && catalogo.count(par.first)) {
+            items.push_back(catalogo.at(par.first));
+        }
+    }
+    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+        return a.nombre < b.nombre;
+    });
+
+    for (auto& item : items) {
+        std::string linea = item.nombre + "(" +
+                            std::to_string(inventario.at(item.id)) + ")\n";
+        skt.sendall(linea.c_str(), linea.size());
+    }
+    skt.sendall("\n", 1);
+}
+
+void Protocolo::recibir_inventario() {
+    std::string linea;
+    char c;
+    bool primera = true;
+
+    while (true) {
+        linea = "";
+        while (true) {
+            skt.recvall(&c, 1);
+            if (c == '\n') break;
+            linea += c;
+        }
+
+        if (linea.empty()) break;
+
+        if (primera) {
+            std::cout << "Inventario:\n";
+            primera = false;
+        }
+
+        if (linea.substr(0, 4) == "oro:") {
+            std::cout << "    - Oro: " << linea.substr(4) << "\n";
+        } else {
+            size_t pos_paren = linea.find('(');
+            size_t pos_cierre = linea.find(')');
+            std::string nombre = linea.substr(0, pos_paren);
+            std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
+
+            std::cout << "    - " << nombre << " (" << stock << ")\n";
+        }
+    }
+}
+
+void Protocolo::enviar_comprar(const std::string& objeto) {
+    if (this->modo == MODE_BINARIO) {
+        // TODO
+    } else {
+        std::string msg = "tienda.comprar:" + objeto + "\n";
+        skt.sendall(msg.c_str(), msg.size());
+    }
+}
+
+void Protocolo::enviar_vender(const std::string& objeto) {
+    if (this->modo == MODE_BINARIO) {
+        // TODO
+    } else {
+        std::string msg = "tienda.vender:" + objeto + "\n";
+        skt.sendall(msg.c_str(), msg.size());
     }
 }

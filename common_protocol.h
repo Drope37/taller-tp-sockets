@@ -40,9 +40,17 @@ class Protocolo {
         uint8_t recibir_comando(std::string& argumento);
 
         void enviar_pedido_tienda();
+        void enviar_pedido_inventario();
 
         void enviar_tienda(const std::map<uint8_t, Item>& catalogo);
         void recibir_tienda();
+
+        void enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& catalogo,
+                                const std::map<uint8_t, uint16_t>& inventario);
+        void recibir_inventario();
+
+        void enviar_comprar(const std::string& objeto);
+        void enviar_vender(const std::string& objeto);
 
         Protocolo(const Protocolo&) = delete;
         Protocolo& operator=(const Protocolo&) = delete;

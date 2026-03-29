@@ -39,16 +39,35 @@ int main(int argc, char* argv[]) {
                     protocolo.enviar_tienda(tienda.obtener_catalogo());
                     break;
                 case OP_INVENTARIO:
-                    // responder con el inventario del jugador
+                    protocolo.enviar_inventario(tienda.obtener_oro(),
+                                                tienda.obtener_catalogo(),
+                                                tienda.obtener_inventario());
                     break;
-                case OP_COMPRAR:
-                    // procesar la compra del jugador
+                case OP_COMPRAR: {
+                    std::string nombre_compra;
+                    ResultadoCompraVenta resultado_compra = tienda.comprar_por_nombre(argumento, nombre_compra);
+                    if (resultado_compra == EXITO) {
+                        std::cout << "El jugador " << username << " compró " << nombre_compra << "\n";
+                    } else if (resultado_compra == ORO_INSUFICIENTE) {
+                        std::cout << "El jugador " << username << " no tiene suficiente oro para comprar " << nombre_compra << "\n";
+                    } else if (resultado_compra == STOCK_TIENDA_INSUFICIENTE) {
+                        std::cout << "El jugador " << username << " intentó comprar " << nombre_compra << " pero no habia stock disponible\n";
+                    }
                     break;
-                case OP_VENDER:
-                    // procesar la venta del jugador
+                }
+                case OP_VENDER: {
+                    std::string nombre_venta;
+                    ResultadoCompraVenta resultado_venta = tienda.vender_por_nombre(argumento, nombre_venta);
+                    if (resultado_venta == EXITO) {
+                        std::cout << "El jugador " << username << " vendió " << nombre_venta << "\n";
+                    } else if (resultado_venta == STOCK_JUGADOR_INSUFICIENTE) {
+                        std::cout << "El jugador " << username << " no tiene stock de " << nombre_venta << " para vender\n";
+                    }
                     break;
+                }
                 default:
                     running = false;
+                    std::cout << "Jugador desconectado: " << username << "\n";
                     break;
             }
         }

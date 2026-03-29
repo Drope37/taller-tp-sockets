@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
+#include <algorithm>
 
 Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
     std::ifstream archivo(ruta_csv);
@@ -32,7 +33,7 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
     }
 }
 
-ResultadoCompraVenta Tienda::comprar(uint8_t id, std::string& nombre_out) {
+ResultadoCompraVenta Tienda::comprar_por_id(uint8_t id, std::string& nombre_out) {
     if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
 
     Item& item = catalogo[id];
@@ -48,7 +49,7 @@ ResultadoCompraVenta Tienda::comprar(uint8_t id, std::string& nombre_out) {
     return EXITO;
 }
 
-ResultadoCompraVenta Tienda::vender(uint8_t id, std::string& nombre_out) {
+ResultadoCompraVenta Tienda::vender_por_id(uint8_t id, std::string& nombre_out) {
     if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
     if (inventario_jugador.find(id) == inventario_jugador.end() || inventario_jugador.at(id) == 0) {
         nombre_out = catalogo[id].nombre;
@@ -63,6 +64,30 @@ ResultadoCompraVenta Tienda::vender(uint8_t id, std::string& nombre_out) {
     inventario_jugador[id]--;
 
     return EXITO;
+}
+
+ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::string& nombre_out) {
+    for (auto& par : catalogo) {
+        std::string nombre_lower = par.second.nombre;
+        std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
+        if (nombre_lower == nombre) {
+            nombre_out = par.second.nombre;
+            return comprar_por_id(par.first, nombre_out);
+        }
+    }
+    return OBJETO_INVALIDO;
+}
+
+ResultadoCompraVenta Tienda::vender_por_nombre(const std::string& nombre, std::string& nombre_out) {
+    for (auto& par : catalogo) {
+        std::string nombre_lower = par.second.nombre;
+        std::transform(nombre_lower.begin(), nombre_lower.end(), nombre_lower.begin(), ::tolower);
+        if (nombre_lower == nombre) {
+            nombre_out = par.second.nombre;
+            return vender_por_id(par.first, nombre_out);
+        }
+    }
+    return OBJETO_INVALIDO;
 }
 
 uint16_t Tienda::obtener_oro() const { return oro_jugador; }
