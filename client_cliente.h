@@ -11,7 +11,6 @@ class Cliente {
     private:
         Socket skt;
         Protocolo protocolo;
-        std::string username;
 
     public:
         Cliente(const std::string& host, const std::string& puerto, const std::string& username);

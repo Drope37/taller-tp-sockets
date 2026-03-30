@@ -4,8 +4,7 @@
 
 Cliente::Cliente(const std::string& host, const std::string& puerto, const std::string& username)
     : skt(host.c_str(), puerto.c_str()),
-        protocolo(skt, 0),
-        username(username) {
+        protocolo(skt, 0) {
     protocolo.enviar_login(username);
     uint8_t modo = protocolo.recibir_modo();
     protocolo.set_modo(modo);

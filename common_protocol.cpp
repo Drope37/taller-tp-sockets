@@ -55,14 +55,14 @@ void Protocolo::set_modo(uint8_t modo) {
 }
 
 void Protocolo::enviar_modo(bool es_binario) {
-    uint8_t modo = es_binario ? MODE_BINARIO : MODE_TEXTO;
-    skt.sendall(&modo, 1);
+    uint8_t modo_a_enviar = es_binario ? MODE_BINARIO : MODE_TEXTO;
+    skt.sendall(&modo_a_enviar, 1);
 }
 
 uint8_t Protocolo::recibir_modo() {
-    uint8_t modo;
-    skt.recvall(&modo, 1);
-    return modo;
+    uint8_t modo_recibido;
+    skt.recvall(&modo_recibido, 1);
+    return modo_recibido;
 }
 
 uint8_t Protocolo::recibir_comando(std::string& argumento) {
@@ -134,7 +134,7 @@ void Protocolo::enviar_pedido_inventario() {
 
 void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
     std::vector<Item> items;
-    for (auto& par : catalogo) items.push_back(par.second);
+    for (const auto& par : catalogo) items.push_back(par.second);
     std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
         return a.nombre < b.nombre;
     });
@@ -146,7 +146,7 @@ void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
         uint16_t cant = htons((uint16_t)items.size());
         skt.sendall(&cant, 2);
 
-        for (auto& item : items) {
+        for (const auto& item : items) {
             skt.sendall(&item.id, 1);
             uint16_t stock = htons(item.stock);
             uint16_t compra = htons(item.precio_compra);
@@ -156,7 +156,7 @@ void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
             skt.sendall(&venta, 2);
         }
     } else {
-        for (auto& item : items) {
+        for (const auto& item : items) {
             std::string linea = item.nombre + "(" + std::to_string(item.stock) + ")," +
                             std::to_string(item.precio_compra) + "," +
                             std::to_string(item.precio_venta) + "\n";
@@ -239,7 +239,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         skt.sendall(&oro_be, 2);
 
         uint16_t cant_items = 0;
-        for (auto& par : inventario) {
+        for (const auto& par : inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 cant_items++;
             }
@@ -248,7 +248,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         skt.sendall(&cant_be, 2);
 
         std::vector<Item> items;
-        for (auto& par : inventario) {
+        for (const auto& par : inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 items.push_back(catalogo.at(par.first));
             }
@@ -257,7 +257,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
             return a.nombre < b.nombre;
         });
 
-        for (auto& item : items) {
+        for (const auto& item : items) {
             skt.sendall(&item.id, 1);
             uint16_t stock = htons(inventario.at(item.id));
             skt.sendall(&stock, 2);
@@ -268,7 +268,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         skt.sendall(primera.c_str(), primera.size());
 
         std::vector<Item> items;
-        for (auto& par : inventario) {
+        for (const auto& par : inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 items.push_back(catalogo.at(par.first));
             }
@@ -277,7 +277,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
             return a.nombre < b.nombre;
         });
 
-        for (auto& item : items) {
+        for (const auto& item : items) {
             std::string linea = item.nombre + "(" +
                             std::to_string(inventario.at(item.id)) + ")\n";
             skt.sendall(linea.c_str(), linea.size());
