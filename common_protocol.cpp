@@ -1,28 +1,41 @@
 #include "common_protocol.h"
-#include "common_utils.h"
-#include <arpa/inet.h>
+
+#include <iostream>
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
-#include <iostream>
 
-Protocolo::Protocolo(Socket& skt, uint8_t modo) : skt(skt), modo(modo) {}
+#include <arpa/inet.h>
+
+#include "common_utils.h"
+
+Protocolo::Protocolo(Socket& skt, uint8_t modo): skt(skt), modo(modo) {}
 
 uint8_t Protocolo::nombre_a_id(const std::string& nombre) {
-    if (nombre == "espada") return ID_ESPADA;
-    if (nombre == "arco compuesto") return ID_ARCO_COMPUESTO;
-    if (nombre == "flauta elfica") return ID_FLAUTA_ELFICA;
-    if (nombre == "vara de fresno") return ID_VARA_FRESNO;
-    if (nombre == "armadura de hierro") return ID_ARMADURA_HIERRO;
+    if (nombre == "espada")
+        return ID_ESPADA;
+    if (nombre == "arco compuesto")
+        return ID_ARCO_COMPUESTO;
+    if (nombre == "flauta elfica")
+        return ID_FLAUTA_ELFICA;
+    if (nombre == "vara de fresno")
+        return ID_VARA_FRESNO;
+    if (nombre == "armadura de hierro")
+        return ID_ARMADURA_HIERRO;
     return 0xFF;
 }
 
 std::string Protocolo::id_a_nombre(uint8_t id) {
-    if (id == ID_ESPADA) return "Espada";
-    if (id == ID_ARCO_COMPUESTO) return "Arco compuesto";
-    if (id == ID_FLAUTA_ELFICA) return "Flauta elfica";
-    if (id == ID_VARA_FRESNO) return "Vara de fresno";
-    if (id == ID_ARMADURA_HIERRO) return "Armadura de hierro";
+    if (id == ID_ESPADA)
+        return "Espada";
+    if (id == ID_ARCO_COMPUESTO)
+        return "Arco compuesto";
+    if (id == ID_FLAUTA_ELFICA)
+        return "Flauta elfica";
+    if (id == ID_VARA_FRESNO)
+        return "Vara de fresno";
+    if (id == ID_ARMADURA_HIERRO)
+        return "Armadura de hierro";
     return "";
 }
 
@@ -50,9 +63,7 @@ std::string Protocolo::recibir_login() {
     return std::string(buffer.begin(), buffer.end());
 }
 
-void Protocolo::set_modo(uint8_t modo) {
-    this->modo = modo;
-}
+void Protocolo::set_modo(uint8_t modo) { this->modo = modo; }
 
 void Protocolo::enviar_modo(bool es_binario) {
     uint8_t modo_a_enviar = es_binario ? MODE_BINARIO : MODE_TEXTO;
@@ -69,7 +80,8 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
     if (this->modo == MODE_BINARIO) {
         uint8_t op;
         int r = skt.recvall(&op, 1);
-        if (r == 0) return OP_SALIR;
+        if (r == 0)
+            return OP_SALIR;
 
         if (op == OP_COMPRAR || op == OP_VENDER) {
             uint8_t id;
@@ -85,8 +97,10 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
         char c;
         while (true) {
             int r = skt.recvall(&c, 1);
-            if (r == 0) return OP_SALIR;
-            if (c == '\n') break;
+            if (r == 0)
+                return OP_SALIR;
+            if (c == '\n')
+                break;
             linea += c;
         }
         size_t pos = linea.find(':');
@@ -109,7 +123,7 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
             }
         }
     }
-    return 0xFF; // comando desconocido
+    return 0xFF;  // comando desconocido
 }
 
 void Protocolo::enviar_pedido_tienda() {
@@ -134,10 +148,9 @@ void Protocolo::enviar_pedido_inventario() {
 
 void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
     std::vector<Item> items;
-    for (const auto& par : catalogo) items.push_back(par.second);
-    std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
-        return a.nombre < b.nombre;
-    });
+    for (const auto& par: catalogo) items.push_back(par.second);
+    std::sort(items.begin(), items.end(),
+              [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
 
     if (this->modo == MODE_BINARIO) {
         uint8_t op = OP_TIENDA;
@@ -146,7 +159,7 @@ void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
         uint16_t cant = htons((uint16_t)items.size());
         skt.sendall(&cant, 2);
 
-        for (const auto& item : items) {
+        for (const auto& item: items) {
             skt.sendall(&item.id, 1);
             uint16_t stock = htons(item.stock);
             uint16_t compra = htons(item.precio_compra);
@@ -156,10 +169,10 @@ void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
             skt.sendall(&venta, 2);
         }
     } else {
-        for (const auto& item : items) {
+        for (const auto& item: items) {
             std::string linea = item.nombre + "(" + std::to_string(item.stock) + ")," +
-                            std::to_string(item.precio_compra) + "," +
-                            std::to_string(item.precio_venta) + "\n";
+                                std::to_string(item.precio_compra) + "," +
+                                std::to_string(item.precio_venta) + "\n";
             skt.sendall(linea.c_str(), linea.size());
         }
         skt.sendall("\n", 1);
@@ -189,9 +202,8 @@ void Protocolo::recibir_tienda() {
             uint16_t compra = ntohs(compra_be);
             uint16_t venta = ntohs(venta_be);
 
-            std::cout << "    - " << nombre << " (" << stock << ")"
-                    << " - Compra: " << compra
-                    << " - Venta: " << venta << "\n";
+            std::cout << "    - " << nombre << " (" << stock << ")" << " - Compra: " << compra
+                      << " - Venta: " << venta << "\n";
         }
     } else {
         std::string linea;
@@ -202,11 +214,13 @@ void Protocolo::recibir_tienda() {
             linea = "";
             while (true) {
                 skt.recvall(&c, 1);
-                if (c == '\n') break;
+                if (c == '\n')
+                    break;
                 linea += c;
             }
 
-            if (linea.empty()) break;
+            if (linea.empty())
+                break;
 
             if (primera) {
                 std::cout << "Tienda:\n";
@@ -222,15 +236,14 @@ void Protocolo::recibir_tienda() {
             std::string compra = resto.substr(0, pos_coma);
             std::string venta = resto.substr(pos_coma + 1);
 
-            std::cout << "    - " << nombre << " (" << stock << ")"
-                    << " - Compra: " << compra
-                    << " - Venta: " << venta << "\n";
+            std::cout << "    - " << nombre << " (" << stock << ")" << " - Compra: " << compra
+                      << " - Venta: " << venta << "\n";
         }
     }
 }
 
 void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& catalogo,
-                                    const std::map<uint8_t, uint16_t>& inventario) {
+                                  const std::map<uint8_t, uint16_t>& inventario) {
     if (this->modo == MODE_BINARIO) {
         uint8_t op = OP_INVENTARIO;
         skt.sendall(&op, 1);
@@ -239,7 +252,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         skt.sendall(&oro_be, 2);
 
         uint16_t cant_items = 0;
-        for (const auto& par : inventario) {
+        for (const auto& par: inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 cant_items++;
             }
@@ -248,38 +261,35 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         skt.sendall(&cant_be, 2);
 
         std::vector<Item> items;
-        for (const auto& par : inventario) {
+        for (const auto& par: inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 items.push_back(catalogo.at(par.first));
             }
         }
-        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
-            return a.nombre < b.nombre;
-        });
+        std::sort(items.begin(), items.end(),
+                  [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
 
-        for (const auto& item : items) {
+        for (const auto& item: items) {
             skt.sendall(&item.id, 1);
             uint16_t stock = htons(inventario.at(item.id));
             skt.sendall(&stock, 2);
         }
-        
+
     } else {
         std::string primera = "oro:" + std::to_string(oro) + "\n";
         skt.sendall(primera.c_str(), primera.size());
 
         std::vector<Item> items;
-        for (const auto& par : inventario) {
+        for (const auto& par: inventario) {
             if (par.second > 0 && catalogo.count(par.first)) {
                 items.push_back(catalogo.at(par.first));
             }
         }
-        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
-            return a.nombre < b.nombre;
-        });
+        std::sort(items.begin(), items.end(),
+                  [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
 
-        for (const auto& item : items) {
-            std::string linea = item.nombre + "(" +
-                            std::to_string(inventario.at(item.id)) + ")\n";
+        for (const auto& item: items) {
+            std::string linea = item.nombre + "(" + std::to_string(inventario.at(item.id)) + ")\n";
             skt.sendall(linea.c_str(), linea.size());
         }
         skt.sendall("\n", 1);
@@ -322,11 +332,13 @@ void Protocolo::recibir_inventario() {
             linea = "";
             while (true) {
                 skt.recvall(&c, 1);
-                if (c == '\n') break;
+                if (c == '\n')
+                    break;
                 linea += c;
             }
 
-            if (linea.empty()) break;
+            if (linea.empty())
+                break;
 
             if (primera) {
                 std::cout << "Inventario:\n";

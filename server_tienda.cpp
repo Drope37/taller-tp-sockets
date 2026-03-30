@@ -1,11 +1,13 @@
 #include "server_tienda.h"
-#include "common_utils.h"
+
+#include <algorithm>
 #include <fstream>
 #include <sstream>
-#include <algorithm>
 #include <stdexcept>
 
-Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
+#include "common_utils.h"
+
+Tienda::Tienda(const std::string& ruta_csv): oro_jugador(500) {
     std::ifstream archivo(ruta_csv);
     if (!archivo.is_open()) {
         throw std::runtime_error("No se pudo abrir el archivo CSV: " + ruta_csv);
@@ -13,7 +15,8 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
 
     std::string linea;
     while (std::getline(archivo, linea)) {
-        if (linea.empty()) continue;
+        if (linea.empty())
+            continue;
 
         std::stringstream ss(linea);
         std::string s_id, nombre, s_stock, s_compra, s_venta;
@@ -25,25 +28,23 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
         std::getline(ss, s_venta, ',');
 
         uint8_t id = (uint8_t)std::stoul(s_id, nullptr, 16);
-        Item item = {
-            id,
-            nombre,
-            (uint16_t)std::stoul(s_stock),
-            (uint16_t)std::stoul(s_compra),
-            (uint16_t)std::stoul(s_venta)
-        };
+        Item item = {id, nombre, (uint16_t)std::stoul(s_stock), (uint16_t)std::stoul(s_compra),
+                     (uint16_t)std::stoul(s_venta)};
         catalogo[id] = item;
     }
 }
 
 ResultadoCompraVenta Tienda::comprar_por_id(uint8_t id, std::string& nombre_out) {
-    if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
+    if (catalogo.find(id) == catalogo.end())
+        return OBJETO_INVALIDO;
 
     Item& item = catalogo[id];
     nombre_out = item.nombre;
 
-    if (item.stock == 0) return STOCK_TIENDA_INSUFICIENTE;
-    if (oro_jugador < item.precio_compra) return ORO_INSUFICIENTE;
+    if (item.stock == 0)
+        return STOCK_TIENDA_INSUFICIENTE;
+    if (oro_jugador < item.precio_compra)
+        return ORO_INSUFICIENTE;
 
     item.stock--;
     oro_jugador -= item.precio_compra;
@@ -53,7 +54,8 @@ ResultadoCompraVenta Tienda::comprar_por_id(uint8_t id, std::string& nombre_out)
 }
 
 ResultadoCompraVenta Tienda::vender_por_id(uint8_t id, std::string& nombre_out) {
-    if (catalogo.find(id) == catalogo.end()) return OBJETO_INVALIDO;
+    if (catalogo.find(id) == catalogo.end())
+        return OBJETO_INVALIDO;
     if (inventario_jugador.find(id) == inventario_jugador.end() || inventario_jugador.at(id) == 0) {
         nombre_out = catalogo[id].nombre;
         return STOCK_JUGADOR_INSUFICIENTE;
@@ -69,10 +71,11 @@ ResultadoCompraVenta Tienda::vender_por_id(uint8_t id, std::string& nombre_out) 
     return EXITO;
 }
 
-ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::string& nombre_out) {
+ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre,
+                                                std::string& nombre_out) {
     std::string nombre_lower = Utils::a_minusculas(nombre);
 
-    for (const auto& par : catalogo) {
+    for (const auto& par: catalogo) {
         std::string cat_lower = Utils::a_minusculas(par.second.nombre);
         if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
@@ -84,8 +87,8 @@ ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::
 
 ResultadoCompraVenta Tienda::vender_por_nombre(const std::string& nombre, std::string& nombre_out) {
     std::string nombre_lower = Utils::a_minusculas(nombre);
-    
-    for (const auto& par : catalogo) {
+
+    for (const auto& par: catalogo) {
         std::string cat_lower = Utils::a_minusculas(par.second.nombre);
         if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;

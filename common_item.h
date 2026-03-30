@@ -1,8 +1,8 @@
 #ifndef COMMON_ITEM_H
 #define COMMON_ITEM_H
 
-#include <string>
 #include <cstdint>
+#include <string>
 
 // Representa un objeto del juego con su ID, nombre, stock y precios
 struct Item {

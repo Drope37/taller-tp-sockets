@@ -1,10 +1,10 @@
 #include "client_cliente.h"
+
 #include <iostream>
 #include <string>
 
-Cliente::Cliente(const std::string& host, const std::string& puerto, const std::string& username)
-    : skt(host.c_str(), puerto.c_str()),
-        protocolo(skt, 0) {
+Cliente::Cliente(const std::string& host, const std::string& puerto, const std::string& username):
+        skt(host.c_str(), puerto.c_str()), protocolo(skt, 0) {
     protocolo.enviar_login(username);
     uint8_t modo = protocolo.recibir_modo();
     protocolo.set_modo(modo);
@@ -13,7 +13,8 @@ Cliente::Cliente(const std::string& host, const std::string& puerto, const std::
 void Cliente::run() {
     std::string linea;
     while (std::getline(std::cin, linea)) {
-        if (linea == "salir") break;
+        if (linea == "salir")
+            break;
 
         size_t pos = linea.find(' ');
         std::string comando, argumento;
