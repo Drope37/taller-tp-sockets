@@ -1,4 +1,5 @@
 #include "server_tienda.h"
+#include "common_utils.h"
 #include <fstream>
 #include <sstream>
 #include <algorithm>
@@ -33,12 +34,6 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
         };
         catalogo[id] = item;
     }
-}
-
-std::string Tienda::a_minusculas(const std::string& s) {
-    std::string result = s;
-    std::transform(result.begin(), result.end(), result.begin(), ::tolower);
-    return result;
 }
 
 ResultadoCompraVenta Tienda::comprar_por_id(uint8_t id, std::string& nombre_out) {

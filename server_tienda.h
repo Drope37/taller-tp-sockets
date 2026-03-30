@@ -21,8 +21,6 @@ class Tienda {
         uint16_t oro_jugador;
         std::map<uint8_t, uint16_t> inventario_jugador;
 
-        static std::string a_minusculas(const std::string& str);
-
         ResultadoCompraVenta comprar_por_id(uint8_t id_objeto, std::string& nombre_out);
         ResultadoCompraVenta vender_por_id(uint8_t id_objeto, std::string& nombre_out);
 
