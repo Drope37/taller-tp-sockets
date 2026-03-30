@@ -1,5 +1,6 @@
 #include "common_protocol.h"
 
+#include <algorithm>
 #include <iostream>
 #include <map>
 #include <string>
@@ -148,7 +149,8 @@ void Protocolo::enviar_pedido_inventario() {
 
 void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
     std::vector<Item> items;
-    for (const auto& par: catalogo) items.push_back(par.second);
+    std::transform(catalogo.begin(), catalogo.end(), std::back_inserter(items),
+                   [](const auto& par) { return par.second; });
     std::sort(items.begin(), items.end(),
               [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
 
