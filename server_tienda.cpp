@@ -2,10 +2,13 @@
 #include <fstream>
 #include <sstream>
 #include <algorithm>
+#include <stdexcept>
 
 Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
     std::ifstream archivo(ruta_csv);
-    if (!archivo.is_open()) return;
+    if (!archivo.is_open()) {
+        throw std::runtime_error("No se pudo abrir el archivo CSV: " + ruta_csv);
+    }
 
     std::string linea;
     while (std::getline(archivo, linea)) {

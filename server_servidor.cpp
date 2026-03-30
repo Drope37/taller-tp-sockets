@@ -1,9 +1,14 @@
 #include "server_servidor.h"
 #include "common_protocol.h"
 #include <iostream>
+#include <stdexcept>
 
 Servidor::Servidor(const std::string& puerto, const std::string& ruta_csv, const std::string& modo)
-    : aceptador(puerto.c_str()), tienda(ruta_csv), modo_string(modo) {}
+    : aceptador(puerto.c_str()), tienda(ruta_csv), modo_string(modo) {
+        if (modo != "binario" && modo != "texto") {
+            throw std::invalid_argument("Modo invalido: debe ser 'binario' o 'texto'");
+        }
+    }
 
 void Servidor::run() {
     bool es_binario = (modo_string == "binario");
