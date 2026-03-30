@@ -13,6 +13,8 @@ enum ResultadoCompraVenta {
     OBJETO_INVALIDO
 };
 
+// Representa la tienda del juego y el inventario del jugador
+// Lee los objetos disponibles desde un archivo CSV al construirse
 class Tienda {
     private:
         std::map<uint8_t, Item> catalogo;

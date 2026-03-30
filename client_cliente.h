@@ -5,6 +5,8 @@
 #include "common_socket.h"
 #include "common_protocol.h"
 
+// Encapsula la logica del cliente: conexion al servidor,
+// envio del login y loop de comandos del usuario
 class Cliente {
     private:
         Socket skt;

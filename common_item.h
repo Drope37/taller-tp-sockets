@@ -4,6 +4,7 @@
 #include <string>
 #include <cstdint>
 
+// Representa un objeto del juego con su ID, nombre, stock y precios
 struct Item {
     uint8_t id;
     std::string nombre;

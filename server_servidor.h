@@ -5,6 +5,8 @@
 #include "common_socket.h"
 #include "server_tienda.h"
 
+// Encapsula la logica del servidor: escucha conexiones entrantes,
+// procesa comandos del cliente y delega en Tienda
 class Servidor {
     private:
         Socket aceptador;

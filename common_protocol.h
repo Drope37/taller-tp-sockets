@@ -23,6 +23,8 @@
 #define MODE_BINARIO        0xf0
 #define MODE_TEXTO          0xf1
 
+// Encapsula la serializacion y deserializacion de mensajes entre
+// cliente y servidor. Soporta protocolo binario (MODE_BINARIO) y de texto (MODE_TEXTO)
 class Protocolo {
     private:
         Socket& skt;
@@ -34,13 +36,17 @@ class Protocolo {
     public:
         explicit Protocolo(Socket& skt, uint8_t modo);
 
+        // Envia el mensaje de login al servidor con el formato: 0x01 <len> <username>
         void enviar_login(const std::string& username);
         std::string recibir_login();
 
         void set_modo(uint8_t modo);
         void enviar_modo(bool es_binario);
+        // Recibe el modo de protocolo enviado por el servidor (MODE_BINARIO o MODE_TEXTO)
         uint8_t recibir_modo();
 
+        // Recibe un comando del cliente y devuelve su codigo de operación
+        // Si el comando tiene argumento (comprar/vender), lo guarda en 'argumento'
         uint8_t recibir_comando(std::string& argumento);
 
         void enviar_pedido_tienda();
