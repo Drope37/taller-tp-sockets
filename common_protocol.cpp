@@ -354,7 +354,7 @@ void Protocolo::enviar_comprar(const std::string& objeto) {
         skt.sendall(&op, 1);
         skt.sendall(&id, 1);
     } else {
-        std::string objeto_lower = a_minusculas(objeto);
+        std::string objeto_lower = Utils::a_minusculas(objeto);
         std::string msg = "tienda.comprar:" + objeto_lower + "\n";
         skt.sendall(msg.c_str(), msg.size());
     }
@@ -367,7 +367,7 @@ void Protocolo::enviar_vender(const std::string& objeto) {
         skt.sendall(&op, 1);
         skt.sendall(&id, 1);
     } else {
-        std::string objeto_lower = a_minusculas(objeto);
+        std::string objeto_lower = Utils::a_minusculas(objeto);
         std::string msg = "tienda.vender:" + objeto_lower + "\n";
         skt.sendall(msg.c_str(), msg.size());
     }

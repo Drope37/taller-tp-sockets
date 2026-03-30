@@ -70,10 +70,10 @@ ResultadoCompraVenta Tienda::vender_por_id(uint8_t id, std::string& nombre_out) 
 }
 
 ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::string& nombre_out) {
-    std::string nombre_lower = a_minusculas(nombre);
+    std::string nombre_lower = Utils::a_minusculas(nombre);
 
     for (const auto& par : catalogo) {
-        std::string cat_lower = a_minusculas(par.second.nombre);
+        std::string cat_lower = Utils::a_minusculas(par.second.nombre);
         if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
             return comprar_por_id(par.first, nombre_out);
@@ -83,10 +83,10 @@ ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::
 }
 
 ResultadoCompraVenta Tienda::vender_por_nombre(const std::string& nombre, std::string& nombre_out) {
-    std::string nombre_lower = a_minusculas(nombre);
+    std::string nombre_lower = Utils::a_minusculas(nombre);
     
     for (const auto& par : catalogo) {
-        std::string cat_lower = a_minusculas(par.second.nombre);
+        std::string cat_lower = Utils::a_minusculas(par.second.nombre);
         if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
             return vender_por_id(par.first, nombre_out);

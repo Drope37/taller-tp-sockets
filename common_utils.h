@@ -4,10 +4,12 @@
 #include <string>
 #include <algorithm>
 
-inline std::string a_minusculas(const std::string& s) {
-    std::string resultado = s;
-    std::transform(resultado.begin(), resultado.end(), resultado.begin(), ::tolower);
-    return resultado;
+namespace Utils {
+    inline std::string a_minusculas(const std::string& s) {
+        std::string resultado = s;
+        std::transform(resultado.begin(), resultado.end(), resultado.begin(), ::tolower);
+        return resultado;
+    }
 }
 
 #endif
