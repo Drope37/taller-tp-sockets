@@ -32,11 +32,11 @@ void Servidor::run() {
                 std::string nombre_compra;
                 ResultadoCompraVenta resultado_compra = tienda.comprar_por_nombre(argumento, nombre_compra);
                 if (resultado_compra == EXITO) {
-                    std::cout << "El jugador " << username << " compró " << nombre_compra << "\n";
+                    std::cout << "El jugador " << username << " compro " << nombre_compra << "\n";
                 } else if (resultado_compra == ORO_INSUFICIENTE) {
                     std::cout << "El jugador " << username << " no tiene suficiente oro para comprar " << nombre_compra << "\n";
                 } else if (resultado_compra == STOCK_TIENDA_INSUFICIENTE) {
-                    std::cout << "El jugador " << username << " intentó comprar " << nombre_compra << " pero no habia stock disponible\n";
+                    std::cout << "El jugador " << username << " intento comprar " << nombre_compra << " pero no habia stock disponible\n";
                 }
                 break;
             }
@@ -44,7 +44,7 @@ void Servidor::run() {
                 std::string nombre_venta;
                 ResultadoCompraVenta resultado_venta = tienda.vender_por_nombre(argumento, nombre_venta);
                 if (resultado_venta == EXITO) {
-                    std::cout << "El jugador " << username << " vendió " << nombre_venta << "\n";
+                    std::cout << "El jugador " << username << " vendio " << nombre_venta << "\n";
                 } else if (resultado_venta == STOCK_JUGADOR_INSUFICIENTE) {
                     std::cout << "El jugador " << username << " no tiene stock de " << nombre_venta << " para vender\n";
                 }

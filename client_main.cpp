@@ -1,7 +1,5 @@
 #include <iostream>
 #include <string>
-#include "common_socket.h"
-#include "common_protocol.h"
 #include "client_cliente.h"
 
 int main(int argc, char* argv[]) {

@@ -257,14 +257,12 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
             return a.nombre < b.nombre;
         });
 
-        for (auto& par : inventario) {
-            if (par.second > 0 && catalogo.count(par.first)) {
-                uint8_t id = par.first;
-                uint16_t stock = htons(par.second);
-                skt.sendall(&id, 1);
-                skt.sendall(&stock, 2);
-            }
+        for (auto& item : items) {
+            skt.sendall(&item.id, 1);
+            uint16_t stock = htons(inventario.at(item.id));
+            skt.sendall(&stock, 2);
         }
+        
     } else {
         std::string primera = "oro:" + std::to_string(oro) + "\n";
         skt.sendall(primera.c_str(), primera.size());

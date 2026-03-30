@@ -20,7 +20,7 @@ Tienda::Tienda(const std::string& ruta_csv) : oro_jugador(500) {
         std::getline(ss, s_compra, ',');
         std::getline(ss, s_venta, ',');
 
-        uint8_t id = (uint8_t)std::stoul(s_id);
+        uint8_t id = (uint8_t)std::stoul(s_id, nullptr, 16);
         Item item = {
             id,
             nombre,
@@ -75,8 +75,7 @@ ResultadoCompraVenta Tienda::comprar_por_nombre(const std::string& nombre, std::
     std::string nombre_lower = a_minusculas(nombre);
 
     for (auto& par : catalogo) {
-        std::string cat_lower = par.second.nombre;
-        std::transform(cat_lower.begin(), cat_lower.end(), cat_lower.begin(), ::tolower);
+        std::string cat_lower = a_minusculas(par.second.nombre);
         if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
             return comprar_por_id(par.first, nombre_out);
@@ -89,8 +88,7 @@ ResultadoCompraVenta Tienda::vender_por_nombre(const std::string& nombre, std::s
     std::string nombre_lower = a_minusculas(nombre);
     
     for (auto& par : catalogo) {
-        std::string cat_lower = par.second.nombre;
-        std::transform(cat_lower.begin(), cat_lower.end(), cat_lower.begin(), ::tolower);
+        std::string cat_lower = a_minusculas(par.second.nombre);
         if (cat_lower == nombre_lower) {
             nombre_out = par.second.nombre;
             return vender_por_id(par.first, nombre_out);
