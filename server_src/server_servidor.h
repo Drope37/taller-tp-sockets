@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "common_socket.h"
+#include "../common_src/common_socket.h"
 #include "server_tienda.h"
 
 // Encapsula la logica del servidor: escucha conexiones entrantes,

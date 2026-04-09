@@ -3,7 +3,7 @@
 #include <iostream>
 #include <stdexcept>
 
-#include "common_protocol.h"
+#include "../common_src/common_protocol.h"
 
 Servidor::Servidor(const std::string& puerto, const std::string& ruta_csv, const std::string& modo):
         aceptador(puerto.c_str()), tienda(ruta_csv), modo_string(modo) {

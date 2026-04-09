@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "server_servidor.h"
+#include "server_src/server_servidor.h"
 
 int main(int argc, char* argv[]) {
     if (argc != 4) {

@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 
-#include "common_item.h"
+#include "../common_src/common_item.h"
 
 enum ResultadoCompraVenta {
     EXITO,

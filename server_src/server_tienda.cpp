@@ -5,7 +5,7 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "common_utils.h"
+#include "../common_src/common_utils.h"
 
 Tienda::Tienda(const std::string& ruta_csv): oro_jugador(500) {
     std::ifstream archivo(ruta_csv);
