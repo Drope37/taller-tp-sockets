@@ -3,6 +3,8 @@
 #include <iostream>
 #include <string>
 
+#include "../common_src/constantes.h"
+
 Cliente::Cliente(const std::string& host, const std::string& puerto, const std::string& username):
         skt(host.c_str(), puerto.c_str()), protocolo(skt, 0) {
     protocolo.enviar_login(username);
@@ -13,7 +15,7 @@ Cliente::Cliente(const std::string& host, const std::string& puerto, const std::
 void Cliente::run() {
     std::string linea;
     while (std::getline(std::cin, linea)) {
-        if (linea == "salir")
+        if (linea == CMD_SALIR)
             break;
 
         size_t pos = linea.find(' ');
@@ -26,15 +28,15 @@ void Cliente::run() {
             argumento = linea.substr(pos + 1);
         }
 
-        if (comando == "tienda") {
+        if (comando == CMD_TIENDA) {
             protocolo.enviar_pedido_tienda();
             protocolo.recibir_tienda();
-        } else if (comando == "inventario") {
+        } else if (comando == CMD_INVENTARIO) {
             protocolo.enviar_pedido_inventario();
             protocolo.recibir_inventario();
-        } else if (comando == "comprar") {
+        } else if (comando == CMD_COMPRAR) {
             protocolo.enviar_comprar(argumento);
-        } else if (comando == "vender") {
+        } else if (comando == CMD_VENDER) {
             protocolo.enviar_vender(argumento);
         }
     }

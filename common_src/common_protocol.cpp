@@ -1,42 +1,40 @@
 #include "common_protocol.h"
+#include "common_utils.h"
 
 #include <algorithm>
 #include <iostream>
 #include <map>
 #include <string>
 #include <vector>
-
 #include <arpa/inet.h>
-
-#include "common_utils.h"
 
 Protocolo::Protocolo(Socket& skt, uint8_t modo): skt(skt), modo(modo) {}
 
 uint8_t Protocolo::nombre_a_id(const std::string& nombre) {
-    if (nombre == "espada")
+    if (nombre == NOMBRE_LOWER_ESPADA)
         return ID_ESPADA;
-    if (nombre == "arco compuesto")
+    if (nombre == NOMBRE_LOWER_ARCO_COMPUESTO)
         return ID_ARCO_COMPUESTO;
-    if (nombre == "flauta elfica")
+    if (nombre == NOMBRE_LOWER_FLAUTA_ELFICA)
         return ID_FLAUTA_ELFICA;
-    if (nombre == "vara de fresno")
+    if (nombre == NOMBRE_LOWER_VARA_FRESNO)
         return ID_VARA_FRESNO;
-    if (nombre == "armadura de hierro")
+    if (nombre == NOMBRE_LOWER_ARMADURA_HIERRO)
         return ID_ARMADURA_HIERRO;
     return 0xFF;
 }
 
 std::string Protocolo::id_a_nombre(uint8_t id) {
     if (id == ID_ESPADA)
-        return "Espada";
+        return NOMBRE_ESPADA;
     if (id == ID_ARCO_COMPUESTO)
-        return "Arco compuesto";
+        return NOMBRE_ARCO_COMPUESTO;
     if (id == ID_FLAUTA_ELFICA)
-        return "Flauta elfica";
+        return NOMBRE_FLAUTA_ELFICA;
     if (id == ID_VARA_FRESNO)
-        return "Vara de fresno";
+        return NOMBRE_VARA_FRESNO;
     if (id == ID_ARMADURA_HIERRO)
-        return "Armadura de hierro";
+        return NOMBRE_ARMADURA_HIERRO;
     return "";
 }
 
@@ -106,10 +104,10 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
         }
         size_t pos = linea.find(':');
         if (pos == std::string::npos) {
-            if (linea == "tienda.contenido") {
+            if (linea == CMD_TEXTO_TIENDA_CONTENIDO) {
                 argumento = "";
                 return OP_TIENDA;
-            } else if (linea == "inventario.contenido") {
+            } else if (linea == CMD_TEXTO_TIENDA_INVENTARIO) {
                 argumento = "";
                 return OP_INVENTARIO;
             }
@@ -117,14 +115,14 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
             std::string cmd = linea.substr(0, pos);
             argumento = linea.substr(pos + 1);
 
-            if (cmd == "tienda.comprar") {
+            if (cmd == CMD_TEXTO_TIENDA_COMPRAR) {
                 return OP_COMPRAR;
-            } else if (cmd == "tienda.vender") {
+            } else if (cmd == CMD_TEXTO_TIENDA_VENDER) {
                 return OP_VENDER;
             }
         }
     }
-    return 0xFF;  // comando desconocido
+    return OP_DESCONOCIDO;
 }
 
 void Protocolo::enviar_pedido_tienda() {
@@ -132,7 +130,7 @@ void Protocolo::enviar_pedido_tienda() {
         uint8_t op = OP_TIENDA;
         skt.sendall(&op, 1);
     } else {
-        std::string msg = "tienda.contenido\n";
+        std::string msg = std::string(CMD_TEXTO_TIENDA_CONTENIDO) + "\n";
         skt.sendall(msg.c_str(), msg.size());
     }
 }
@@ -142,7 +140,7 @@ void Protocolo::enviar_pedido_inventario() {
         uint8_t op = OP_INVENTARIO;
         skt.sendall(&op, 1);
     } else {
-        std::string msg = "inventario.contenido\n";
+        std::string msg = std::string(CMD_TEXTO_TIENDA_INVENTARIO) + "\n";
         skt.sendall(msg.c_str(), msg.size());
     }
 }
@@ -190,7 +188,7 @@ void Protocolo::recibir_tienda() {
         skt.recvall(&cant_be, 2);
         uint16_t cant = ntohs(cant_be);
 
-        std::cout << "Tienda:\n";
+        std::cout << STR_TIENDA;
         for (uint16_t i = 0; i < cant; i++) {
             uint8_t id;
             uint16_t stock_be, compra_be, venta_be;
@@ -225,7 +223,7 @@ void Protocolo::recibir_tienda() {
                 break;
 
             if (primera) {
-                std::cout << "Tienda:\n";
+                std::cout << STR_TIENDA;
                 primera = false;
             }
 
@@ -278,7 +276,7 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
         }
 
     } else {
-        std::string primera = "oro:" + std::to_string(oro) + "\n";
+        std::string primera = std::string(STR_ORO_PREFIJO) + std::to_string(oro) + "\n";
         skt.sendall(primera.c_str(), primera.size());
 
         std::vector<Item> items;
@@ -311,8 +309,8 @@ void Protocolo::recibir_inventario() {
         skt.recvall(&cant_be, 2);
         uint16_t cant = ntohs(cant_be);
 
-        std::cout << "Inventario:\n";
-        std::cout << "    - Oro: " << oro << "\n";
+        std::cout << STR_INVENTARIO;
+        std::cout << STR_GUION_ORO << oro << "\n";
 
         for (uint16_t i = 0; i < cant; i++) {
             uint8_t id;
@@ -343,12 +341,12 @@ void Protocolo::recibir_inventario() {
                 break;
 
             if (primera) {
-                std::cout << "Inventario:\n";
+                std::cout << STR_INVENTARIO;
                 primera = false;
             }
 
-            if (linea.substr(0, 4) == "oro:") {
-                std::cout << "    - Oro: " << linea.substr(4) << "\n";
+            if (linea.substr(0, 4) == STR_ORO_PREFIJO) {
+                std::cout << STR_GUION_ORO << linea.substr(4) << "\n";
             } else {
                 size_t pos_paren = linea.find('(');
                 size_t pos_cierre = linea.find(')');
@@ -369,7 +367,7 @@ void Protocolo::enviar_comprar(const std::string& objeto) {
         skt.sendall(&id, 1);
     } else {
         std::string objeto_lower = Utils::a_minusculas(objeto);
-        std::string msg = "tienda.comprar:" + objeto_lower + "\n";
+        std::string msg = std::string(CMD_TEXTO_TIENDA_COMPRAR) + ":" + objeto_lower + "\n";
         skt.sendall(msg.c_str(), msg.size());
     }
 }
@@ -382,7 +380,7 @@ void Protocolo::enviar_vender(const std::string& objeto) {
         skt.sendall(&id, 1);
     } else {
         std::string objeto_lower = Utils::a_minusculas(objeto);
-        std::string msg = "tienda.vender:" + objeto_lower + "\n";
+        std::string msg = std::string(CMD_TEXTO_TIENDA_VENDER) + ":" + objeto_lower + "\n";
         skt.sendall(msg.c_str(), msg.size());
     }
 }

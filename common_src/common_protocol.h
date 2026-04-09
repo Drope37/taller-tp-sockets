@@ -8,21 +8,7 @@
 
 #include "common_item.h"
 #include "common_socket.h"
-
-#define ID_ESPADA 0x00
-#define ID_ARCO_COMPUESTO 0x11
-#define ID_FLAUTA_ELFICA 0x29
-#define ID_VARA_FRESNO 0x30
-#define ID_ARMADURA_HIERRO 0x44
-
-#define OP_LOGIN 0x01
-#define OP_TIENDA 0x10
-#define OP_INVENTARIO 0x20
-#define OP_COMPRAR 0x11
-#define OP_VENDER 0x12
-#define OP_SALIR 0x00
-#define MODE_BINARIO 0xf0
-#define MODE_TEXTO 0xf1
+#include "constantes.h"
 
 // Encapsula la serializacion y deserializacion de mensajes entre
 // cliente y servidor. Soporta protocolo binario (MODE_BINARIO) y de texto (MODE_TEXTO)
