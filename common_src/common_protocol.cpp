@@ -8,7 +8,7 @@
 #include <vector>
 #include <arpa/inet.h>
 
-Protocolo::Protocolo(Socket& skt, uint8_t modo): skt(skt), modo(modo) {}
+Protocolo::Protocolo(Socket skt, uint8_t modo): skt(std::move(skt)), modo(modo) {}
 
 uint8_t Protocolo::nombre_a_id(const std::string& nombre) {
     if (nombre == NOMBRE_LOWER_ESPADA)

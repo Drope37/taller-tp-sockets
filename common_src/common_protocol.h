@@ -14,14 +14,14 @@
 // cliente y servidor. Soporta protocolo binario (MODE_BINARIO) y de texto (MODE_TEXTO)
 class Protocolo {
 private:
-    Socket& skt;
+    Socket skt;
     uint8_t modo;
 
     uint8_t nombre_a_id(const std::string& nombre);
     std::string id_a_nombre(uint8_t id);
 
 public:
-    explicit Protocolo(Socket& skt, uint8_t modo);
+    explicit Protocolo(Socket skt, uint8_t modo);
 
     // Envia el mensaje de login al servidor con el formato: 0x01 <len> <username>
     void enviar_login(const std::string& username);

@@ -17,8 +17,7 @@ void Servidor::run() {
     bool es_binario = (modo_string == STR_MODO_BINARIO);
     uint8_t modo = es_binario ? MODE_BINARIO : MODE_TEXTO;
 
-    Socket peer = aceptador.accept();
-    Protocolo protocolo(peer, modo);
+    Protocolo protocolo(aceptador.accept(), modo);
     std::string username = protocolo.recibir_login();
     std::cout << MSG_JUGADOR_CONECTADO << username << "\n";
 

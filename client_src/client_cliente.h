@@ -4,13 +4,11 @@
 #include <string>
 
 #include "../common_src/common_protocol.h"
-#include "../common_src/common_socket.h"
 
 // Encapsula la logica del cliente: conexion al servidor,
 // envio del login y loop de comandos del usuario
 class Cliente {
 private:
-    Socket skt;
     Protocolo protocolo;
 
 public:
