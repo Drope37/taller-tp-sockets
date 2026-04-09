@@ -92,14 +92,17 @@ uint8_t Protocolo::recibir_comando(std::string& argumento) {
     } else {
         std::string linea;
         char c;
-        while (true) {
+        bool leyendo = true;
+        while (leyendo) {
             int r = skt.recvall(&c, 1);
-            if (r == 0)
-                return OP_SALIR;
-            if (c == '\n')
-                break;
-            linea += c;
+            if (r == 0) return OP_SALIR;
+            if (c == '\n') {
+                leyendo = false;
+            } else {
+                linea += c;
+            }
         }
+
         size_t pos = linea.find(':');
         if (pos == std::string::npos) {
             if (linea == CMD_TEXTO_TIENDA_CONTENIDO) {
@@ -208,34 +211,36 @@ void Protocolo::recibir_tienda() {
         char c;
         bool primera = true;
 
-        while (true) {
+        bool hay_mas = true;
+        while (hay_mas) {
             linea = "";
-            while (true) {
+            bool leyendo_linea = true;
+            while (leyendo_linea) {
                 skt.recvall(&c, 1);
-                if (c == '\n')
-                    break;
-                linea += c;
+                if (c == '\n') {
+                    leyendo_linea = false;
+                } else {
+                    linea += c;
+                }
             }
+            hay_mas = !linea.empty();
+            if (hay_mas) {
+                if (primera) {
+                    std::cout << STR_TIENDA;
+                    primera = false;
+                }
+                size_t pos_paren = linea.find('(');
+                size_t pos_cierre = linea.find(')');
+                std::string nombre = linea.substr(0, pos_paren);
+                std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
+                std::string resto = linea.substr(pos_cierre + 2);
+                size_t pos_coma = resto.find(',');
+                std::string compra = resto.substr(0, pos_coma);
+                std::string venta = resto.substr(pos_coma + 1);
 
-            if (linea.empty())
-                break;
-
-            if (primera) {
-                std::cout << STR_TIENDA;
-                primera = false;
-            }
-
-            size_t pos_paren = linea.find('(');
-            size_t pos_cierre = linea.find(')');
-            std::string nombre = linea.substr(0, pos_paren);
-            std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
-            std::string resto = linea.substr(pos_cierre + 2);
-            size_t pos_coma = resto.find(',');
-            std::string compra = resto.substr(0, pos_coma);
-            std::string venta = resto.substr(pos_coma + 1);
-
-            std::cout << "    - " << nombre << " (" << stock << ")" << " - Compra: " << compra
-                      << " - Venta: " << venta << "\n";
+                std::cout << "    - " << nombre << " (" << stock << ")" << " - Compra: " << compra
+                        << " - Venta: " << venta << "\n";
+            }       
         }
     }
 }
@@ -326,32 +331,35 @@ void Protocolo::recibir_inventario() {
         char c;
         bool primera = true;
 
-        while (true) {
+        bool hay_mas = true;
+        while (hay_mas) {
             linea = "";
-            while (true) {
+            bool leyendo_linea = true;
+            while (leyendo_linea) {
                 skt.recvall(&c, 1);
-                if (c == '\n')
-                    break;
-                linea += c;
+                if (c == '\n') {
+                    leyendo_linea = false;
+                } else {
+                    linea += c;
+                }
             }
+            hay_mas = !linea.empty();
+            if (hay_mas) {
+                if (primera) {
+                    std::cout << STR_INVENTARIO;
+                    primera = false;
+                }
 
-            if (linea.empty())
-                break;
+                if (linea.substr(0, 4) == STR_ORO_PREFIJO) {
+                    std::cout << STR_GUION_ORO << linea.substr(4) << "\n";
+                } else {
+                    size_t pos_paren = linea.find('(');
+                    size_t pos_cierre = linea.find(')');
+                    std::string nombre = linea.substr(0, pos_paren);
+                    std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
 
-            if (primera) {
-                std::cout << STR_INVENTARIO;
-                primera = false;
-            }
-
-            if (linea.substr(0, 4) == STR_ORO_PREFIJO) {
-                std::cout << STR_GUION_ORO << linea.substr(4) << "\n";
-            } else {
-                size_t pos_paren = linea.find('(');
-                size_t pos_cierre = linea.find(')');
-                std::string nombre = linea.substr(0, pos_paren);
-                std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
-
-                std::cout << "    - " << nombre << " (" << stock << ")\n";
+                    std::cout << "    - " << nombre << " (" << stock << ")\n";
+                }
             }
         }
     }
