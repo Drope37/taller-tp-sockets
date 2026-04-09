@@ -11,30 +11,28 @@
 Protocolo::Protocolo(Socket skt, uint8_t modo): skt(std::move(skt)), modo(modo) {}
 
 uint8_t Protocolo::nombre_a_id(const std::string& nombre) {
-    if (nombre == NOMBRE_LOWER_ESPADA)
-        return ID_ESPADA;
-    if (nombre == NOMBRE_LOWER_ARCO_COMPUESTO)
-        return ID_ARCO_COMPUESTO;
-    if (nombre == NOMBRE_LOWER_FLAUTA_ELFICA)
-        return ID_FLAUTA_ELFICA;
-    if (nombre == NOMBRE_LOWER_VARA_FRESNO)
-        return ID_VARA_FRESNO;
-    if (nombre == NOMBRE_LOWER_ARMADURA_HIERRO)
-        return ID_ARMADURA_HIERRO;
-    return 0xFF;
+    static const std::map<std::string, uint8_t> tabla = {
+        {NOMBRE_LOWER_ESPADA,           ID_ESPADA},
+        {NOMBRE_LOWER_ARCO_COMPUESTO,   ID_ARCO_COMPUESTO},
+        {NOMBRE_LOWER_FLAUTA_ELFICA,    ID_FLAUTA_ELFICA},
+        {NOMBRE_LOWER_VARA_FRESNO,      ID_VARA_FRESNO},
+        {NOMBRE_LOWER_ARMADURA_HIERRO,  ID_ARMADURA_HIERRO}
+    };
+    auto it = tabla.find(nombre);
+    if (it != tabla.end()) return it->second;
+    return OP_DESCONOCIDO;
 }
 
 std::string Protocolo::id_a_nombre(uint8_t id) {
-    if (id == ID_ESPADA)
-        return NOMBRE_ESPADA;
-    if (id == ID_ARCO_COMPUESTO)
-        return NOMBRE_ARCO_COMPUESTO;
-    if (id == ID_FLAUTA_ELFICA)
-        return NOMBRE_FLAUTA_ELFICA;
-    if (id == ID_VARA_FRESNO)
-        return NOMBRE_VARA_FRESNO;
-    if (id == ID_ARMADURA_HIERRO)
-        return NOMBRE_ARMADURA_HIERRO;
+    static const std::map<uint8_t, std::string> tabla = {
+        {ID_ESPADA,             NOMBRE_ESPADA},
+        {ID_ARCO_COMPUESTO,     NOMBRE_ARCO_COMPUESTO},
+        {ID_FLAUTA_ELFICA,      NOMBRE_FLAUTA_ELFICA},
+        {ID_VARA_FRESNO,        NOMBRE_VARA_FRESNO},
+        {ID_ARMADURA_HIERRO,    NOMBRE_ARMADURA_HIERRO}
+    };
+    auto it = tabla.find(id);
+    if (it != tabla.end()) return it->second;
     return "";
 }
 
