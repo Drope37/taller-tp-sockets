@@ -30,6 +30,9 @@ private:
         const std::map<uint8_t, Item>& catalogo,
         const std::map<uint8_t, uint16_t>& inventario);
 
+    void recibir_tienda_binario();
+    void recibir_tienda_texto();
+
 public:
     explicit Protocolo(Socket skt, uint8_t modo);
 
