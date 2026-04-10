@@ -214,6 +214,64 @@ void Protocolo::recibir_inventario_texto() {
      }
 }
 
+uint8_t Protocolo::recibir_comando_binario(std::string& argumento) {
+    uint8_t op;
+    int r = skt.recvall(&op, 1);
+    if (r == 0) {
+        argumento = "";
+        return OP_SALIR;
+    }
+
+    if (op == OP_COMPRAR || op == OP_VENDER) {
+        uint8_t id;
+        skt.recvall(&id, 1);
+        argumento = id_a_nombre(id);
+    } else {
+        argumento = "";
+    }
+
+    return op;
+}
+
+uint8_t Protocolo::recibir_comando_texto(std::string& argumento) {
+    std::string linea;
+    char c;
+    bool leyendo = true;
+    while (leyendo) {
+        int r = skt.recvall(&c, 1);
+        if (r == 0) {
+            argumento = "";
+            return OP_SALIR;
+        }
+        if (c == '\n') {
+            leyendo = false;
+        } else {
+            linea += c;
+        }
+    }
+
+    size_t pos = linea.find(':');
+    if (pos == std::string::npos) {
+        if (linea == CMD_TEXTO_TIENDA_CONTENIDO) {
+            argumento = "";
+            return OP_TIENDA;
+        } else if (linea == CMD_TEXTO_TIENDA_INVENTARIO) {
+            argumento = "";
+            return OP_INVENTARIO;
+        }
+    } else {
+        std::string cmd = linea.substr(0, pos);
+        argumento = linea.substr(pos + 1);
+
+        if (cmd == CMD_TEXTO_TIENDA_COMPRAR) {
+            return OP_COMPRAR;
+        } else if (cmd == CMD_TEXTO_TIENDA_VENDER) {
+            return OP_VENDER;
+        }
+    }
+    return OP_DESCONOCIDO;
+}
+
 void Protocolo::enviar_login(const std::string& username) {
     uint8_t op = OP_LOGIN;
     skt.sendall(&op, 1);
@@ -253,53 +311,9 @@ uint8_t Protocolo::recibir_modo() {
 
 uint8_t Protocolo::recibir_comando(std::string& argumento) {
     if (this->modo == MODE_BINARIO) {
-        uint8_t op;
-        int r = skt.recvall(&op, 1);
-        if (r == 0)
-            return OP_SALIR;
-
-        if (op == OP_COMPRAR || op == OP_VENDER) {
-            uint8_t id;
-            skt.recvall(&id, 1);
-            argumento = id_a_nombre(id);
-        } else {
-            argumento = "";
-        }
-
-        return op;
+        return recibir_comando_binario(argumento);
     } else {
-        std::string linea;
-        char c;
-        bool leyendo = true;
-        while (leyendo) {
-            int r = skt.recvall(&c, 1);
-            if (r == 0) return OP_SALIR;
-            if (c == '\n') {
-                leyendo = false;
-            } else {
-                linea += c;
-            }
-        }
-
-        size_t pos = linea.find(':');
-        if (pos == std::string::npos) {
-            if (linea == CMD_TEXTO_TIENDA_CONTENIDO) {
-                argumento = "";
-                return OP_TIENDA;
-            } else if (linea == CMD_TEXTO_TIENDA_INVENTARIO) {
-                argumento = "";
-                return OP_INVENTARIO;
-            }
-        } else {
-            std::string cmd = linea.substr(0, pos);
-            argumento = linea.substr(pos + 1);
-
-            if (cmd == CMD_TEXTO_TIENDA_COMPRAR) {
-                return OP_COMPRAR;
-            } else if (cmd == CMD_TEXTO_TIENDA_VENDER) {
-                return OP_VENDER;
-            }
-        }
+        return recibir_comando_texto(argumento);
     }
     return OP_DESCONOCIDO;
 }

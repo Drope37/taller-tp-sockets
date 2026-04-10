@@ -36,6 +36,9 @@ private:
     void recibir_inventario_binario();
     void recibir_inventario_texto();
 
+    uint8_t recibir_comando_binario(std::string& argumento);
+    uint8_t recibir_comando_texto(std::string& argumento);
+
 public:
     explicit Protocolo(Socket skt, uint8_t modo);
 
