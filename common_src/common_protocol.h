@@ -21,14 +21,12 @@ private:
     std::string id_a_nombre(uint8_t id);
 
     std::vector<Item> items_inventario_ordenados(
-        const std::map<uint8_t, Item>& catalogo,
-        const std::map<uint8_t, uint16_t>& inventario) const;
-    void enviar_inventario_binario(uint16_t oro,
-        const std::map<uint8_t, Item>& catalogo,
-        const std::map<uint8_t, uint16_t>& inventario);
-    void enviar_inventario_texto(uint16_t oro,
-        const std::map<uint8_t, Item>& catalogo,
-        const std::map<uint8_t, uint16_t>& inventario);
+            const std::map<uint8_t, Item>& catalogo,
+            const std::map<uint8_t, uint16_t>& inventario) const;
+    void enviar_inventario_binario(uint16_t oro, const std::map<uint8_t, Item>& catalogo,
+                                   const std::map<uint8_t, uint16_t>& inventario);
+    void enviar_inventario_texto(uint16_t oro, const std::map<uint8_t, Item>& catalogo,
+                                 const std::map<uint8_t, uint16_t>& inventario);
 
     void recibir_tienda_binario();
     void recibir_tienda_texto();

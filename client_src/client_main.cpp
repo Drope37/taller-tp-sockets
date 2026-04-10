@@ -2,6 +2,7 @@
 #include <string>
 
 #include "../common_src/constantes.h"
+
 #include "client_cliente.h"
 
 int main(int argc, char* argv[]) {
@@ -11,7 +12,8 @@ int main(int argc, char* argv[]) {
     }
 
     try {
-        Cliente cliente(argv[ARG_CLIENTE_HOST], argv[ARG_CLIENTE_PUERTO], argv[ARG_CLIENTE_USERNAME]);
+        Cliente cliente(argv[ARG_CLIENTE_HOST], argv[ARG_CLIENTE_PUERTO],
+                        argv[ARG_CLIENTE_USERNAME]);
         cliente.run();
         return 0;
     } catch (const std::exception& e) {
