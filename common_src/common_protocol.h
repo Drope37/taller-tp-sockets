@@ -20,6 +20,16 @@ private:
     uint8_t nombre_a_id(const std::string& nombre);
     std::string id_a_nombre(uint8_t id);
 
+    std::vector<Item> items_inventario_ordenados(
+        const std::map<uint8_t, Item>& catalogo,
+        const std::map<uint8_t, uint16_t>& inventario) const;
+    void enviar_inventario_binario(uint16_t oro,
+        const std::map<uint8_t, Item>& catalogo,
+        const std::map<uint8_t, uint16_t>& inventario);
+    void enviar_inventario_texto(uint16_t oro,
+        const std::map<uint8_t, Item>& catalogo,
+        const std::map<uint8_t, uint16_t>& inventario);
+
 public:
     explicit Protocolo(Socket skt, uint8_t modo);
 

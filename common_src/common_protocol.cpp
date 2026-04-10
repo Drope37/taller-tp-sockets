@@ -36,6 +36,53 @@ std::string Protocolo::id_a_nombre(uint8_t id) {
     return "";
 }
 
+std::vector<Item> Protocolo::items_inventario_ordenados(
+    const std::map<uint8_t, Item>& catalogo,
+    const std::map<uint8_t, uint16_t>& inventario) const {
+    std::vector<Item> items;
+    for (const auto& par: inventario) {
+        if (par.second > 0 && catalogo.count(par.first)) {
+            items.push_back(catalogo.at(par.first));
+        }
+    }
+    std::sort(items.begin(), items.end(),
+              [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
+    return items;
+}
+
+void Protocolo::enviar_inventario_binario(uint16_t oro,
+    const std::map<uint8_t, Item>& catalogo,
+    const std::map<uint8_t, uint16_t>& inventario) {
+    uint8_t op = OP_INVENTARIO;
+    skt.sendall(&op, 1);
+    uint16_t oro_be = htons(oro);
+    skt.sendall(&oro_be, 2);
+
+    std::vector<Item> items = items_inventario_ordenados(catalogo, inventario);
+    uint16_t cant_be = htons((uint16_t)items.size());
+    skt.sendall(&cant_be, 2);
+
+    for (const auto& item: items) {
+        skt.sendall(&item.id, 1);
+        uint16_t stock = htons(inventario.at(item.id));
+        skt.sendall(&stock, 2);
+    }
+}
+
+void Protocolo::enviar_inventario_texto(uint16_t oro,
+    const std::map<uint8_t, Item>& catalogo,
+    const std::map<uint8_t, uint16_t>& inventario) {
+    std::string primera = std::string(STR_ORO_PREFIJO) + std::to_string(oro) + "\n";
+    skt.sendall(primera.c_str(), primera.size());
+
+    std::vector<Item> items = items_inventario_ordenados(catalogo, inventario);
+    for (const auto& item: items) {
+        std::string linea = item.nombre + "(" + std::to_string(inventario.at(item.id)) + ")\n";
+        skt.sendall(linea.c_str(), linea.size());
+    }
+    skt.sendall("\n", 1);
+}
+
 void Protocolo::enviar_login(const std::string& username) {
     uint8_t op = OP_LOGIN;
     skt.sendall(&op, 1);
@@ -248,54 +295,9 @@ void Protocolo::recibir_tienda() {
 void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& catalogo,
                                   const std::map<uint8_t, uint16_t>& inventario) {
     if (this->modo == MODE_BINARIO) {
-        uint8_t op = OP_INVENTARIO;
-        skt.sendall(&op, 1);
-
-        uint16_t oro_be = htons(oro);
-        skt.sendall(&oro_be, 2);
-
-        uint16_t cant_items = 0;
-        for (const auto& par: inventario) {
-            if (par.second > 0 && catalogo.count(par.first)) {
-                cant_items++;
-            }
-        }
-        uint16_t cant_be = htons(cant_items);
-        skt.sendall(&cant_be, 2);
-
-        std::vector<Item> items;
-        for (const auto& par: inventario) {
-            if (par.second > 0 && catalogo.count(par.first)) {
-                items.push_back(catalogo.at(par.first));
-            }
-        }
-        std::sort(items.begin(), items.end(),
-                  [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
-
-        for (const auto& item: items) {
-            skt.sendall(&item.id, 1);
-            uint16_t stock = htons(inventario.at(item.id));
-            skt.sendall(&stock, 2);
-        }
-
+        enviar_inventario_binario(oro, catalogo, inventario);
     } else {
-        std::string primera = std::string(STR_ORO_PREFIJO) + std::to_string(oro) + "\n";
-        skt.sendall(primera.c_str(), primera.size());
-
-        std::vector<Item> items;
-        for (const auto& par: inventario) {
-            if (par.second > 0 && catalogo.count(par.first)) {
-                items.push_back(catalogo.at(par.first));
-            }
-        }
-        std::sort(items.begin(), items.end(),
-                  [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
-
-        for (const auto& item: items) {
-            std::string linea = item.nombre + "(" + std::to_string(inventario.at(item.id)) + ")\n";
-            skt.sendall(linea.c_str(), linea.size());
-        }
-        skt.sendall("\n", 1);
+        enviar_inventario_texto(oro, catalogo, inventario);
     }
 }
 
