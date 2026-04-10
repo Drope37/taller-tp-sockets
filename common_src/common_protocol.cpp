@@ -148,6 +148,72 @@ void Protocolo::recibir_tienda_texto() {
     }
 }
 
+void Protocolo::recibir_inventario_binario() {
+    uint8_t op;
+    skt.recvall(&op, 1);
+
+    uint16_t oro_be;
+    skt.recvall(&oro_be, 2);
+    uint16_t oro = ntohs(oro_be);
+
+    uint16_t cant_be;
+    skt.recvall(&cant_be, 2);
+    uint16_t cant = ntohs(cant_be);
+
+    std::cout << STR_INVENTARIO;
+    std::cout << STR_GUION_ORO << oro << "\n";
+
+    for (uint16_t i = 0; i < cant; i++) {
+        uint8_t id;
+        uint16_t stock_be;
+        skt.recvall(&id, 1);
+        skt.recvall(&stock_be, 2);
+
+        std::string nombre = id_a_nombre(id);
+        uint16_t stock = ntohs(stock_be);
+
+        std::cout << "    - " << nombre << " (" << stock << ")\n";
+    }
+}
+
+void Protocolo::recibir_inventario_texto() {
+    std::string linea;
+    char c;
+    bool primera = true;
+
+    bool hay_mas = true;
+    while (hay_mas) {
+        linea = "";
+        bool leyendo_linea = true;
+        while (leyendo_linea) {
+            skt.recvall(&c, 1);
+            if (c == '\n') {
+                leyendo_linea = false;
+            } else {
+                linea += c;
+            }
+        }
+        hay_mas = !linea.empty();
+        if (hay_mas) {
+            if (primera) {
+                std::cout << STR_INVENTARIO;
+                primera = false;
+            }
+
+            if (linea.substr(0, 4) == STR_ORO_PREFIJO) {
+                std::cout << STR_GUION_ORO << linea.substr(4) << "\n";
+            } else {
+                size_t pos_paren = linea.find('(');
+                size_t pos_cierre = linea.find(')');
+                std::string nombre = linea.substr(0, pos_paren);
+                std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
+
+                std::cout << "    - " << nombre << " (" << stock << ")\n";
+            }
+        }
+     }
+}
+
 void Protocolo::enviar_login(const std::string& username) {
     uint8_t op = OP_LOGIN;
     skt.sendall(&op, 1);
@@ -311,67 +377,9 @@ void Protocolo::enviar_inventario(uint16_t oro, const std::map<uint8_t, Item>& c
 
 void Protocolo::recibir_inventario() {
     if (this->modo == MODE_BINARIO) {
-        uint8_t op;
-        skt.recvall(&op, 1);
-
-        uint16_t oro_be;
-        skt.recvall(&oro_be, 2);
-        uint16_t oro = ntohs(oro_be);
-
-        uint16_t cant_be;
-        skt.recvall(&cant_be, 2);
-        uint16_t cant = ntohs(cant_be);
-
-        std::cout << STR_INVENTARIO;
-        std::cout << STR_GUION_ORO << oro << "\n";
-
-        for (uint16_t i = 0; i < cant; i++) {
-            uint8_t id;
-            uint16_t stock_be;
-            skt.recvall(&id, 1);
-            skt.recvall(&stock_be, 2);
-
-            std::string nombre = id_a_nombre(id);
-            uint16_t stock = ntohs(stock_be);
-
-            std::cout << "    - " << nombre << " (" << stock << ")\n";
-        }
+        recibir_inventario_binario();
     } else {
-        std::string linea;
-        char c;
-        bool primera = true;
-
-        bool hay_mas = true;
-        while (hay_mas) {
-            linea = "";
-            bool leyendo_linea = true;
-            while (leyendo_linea) {
-                skt.recvall(&c, 1);
-                if (c == '\n') {
-                    leyendo_linea = false;
-                } else {
-                    linea += c;
-                }
-            }
-            hay_mas = !linea.empty();
-            if (hay_mas) {
-                if (primera) {
-                    std::cout << STR_INVENTARIO;
-                    primera = false;
-                }
-
-                if (linea.substr(0, 4) == STR_ORO_PREFIJO) {
-                    std::cout << STR_GUION_ORO << linea.substr(4) << "\n";
-                } else {
-                    size_t pos_paren = linea.find('(');
-                    size_t pos_cierre = linea.find(')');
-                    std::string nombre = linea.substr(0, pos_paren);
-                    std::string stock = linea.substr(pos_paren + 1, pos_cierre - pos_paren - 1);
-
-                    std::cout << "    - " << nombre << " (" << stock << ")\n";
-                }
-            }
-        }
+        recibir_inventario_texto();
     }
 }
 

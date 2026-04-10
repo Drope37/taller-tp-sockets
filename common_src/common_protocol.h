@@ -33,6 +33,9 @@ private:
     void recibir_tienda_binario();
     void recibir_tienda_texto();
 
+    void recibir_inventario_binario();
+    void recibir_inventario_texto();
+
 public:
     explicit Protocolo(Socket skt, uint8_t modo);
 
