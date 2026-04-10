@@ -272,6 +272,34 @@ uint8_t Protocolo::recibir_comando_texto(std::string& argumento) {
     return OP_DESCONOCIDO;
 }
 
+void Protocolo::enviar_tienda_binario(const std::vector<Item>& items) {
+    uint8_t op = OP_TIENDA;
+    skt.sendall(&op, 1);
+
+    uint16_t cant_be = htons((uint16_t)items.size());
+    skt.sendall(&cant_be, 2);
+
+    for (const auto& item: items) {
+        skt.sendall(&item.id, 1);
+        uint16_t stock = htons(item.stock);
+        uint16_t compra = htons(item.precio_compra);
+        uint16_t venta = htons(item.precio_venta);
+        skt.sendall(&stock, 2);
+        skt.sendall(&compra, 2);
+        skt.sendall(&venta, 2);
+    }
+}
+
+void Protocolo::enviar_tienda_texto(const std::vector<Item>& items) {
+    for (const auto& item: items) {
+        std::string linea = item.nombre + "(" + std::to_string(item.stock) + ")," +
+                            std::to_string(item.precio_compra) + "," +
+                            std::to_string(item.precio_venta) + "\n";
+        skt.sendall(linea.c_str(), linea.size());
+    }
+    skt.sendall("\n", 1);
+}
+
 void Protocolo::enviar_login(const std::string& username) {
     uint8_t op = OP_LOGIN;
     skt.sendall(&op, 1);
@@ -346,29 +374,9 @@ void Protocolo::enviar_tienda(const std::map<uint8_t, Item>& catalogo) {
               [](const Item& a, const Item& b) { return a.nombre < b.nombre; });
 
     if (this->modo == MODE_BINARIO) {
-        uint8_t op = OP_TIENDA;
-        skt.sendall(&op, 1);
-
-        uint16_t cant = htons((uint16_t)items.size());
-        skt.sendall(&cant, 2);
-
-        for (const auto& item: items) {
-            skt.sendall(&item.id, 1);
-            uint16_t stock = htons(item.stock);
-            uint16_t compra = htons(item.precio_compra);
-            uint16_t venta = htons(item.precio_venta);
-            skt.sendall(&stock, 2);
-            skt.sendall(&compra, 2);
-            skt.sendall(&venta, 2);
-        }
+        enviar_tienda_binario(items);
     } else {
-        for (const auto& item: items) {
-            std::string linea = item.nombre + "(" + std::to_string(item.stock) + ")," +
-                                std::to_string(item.precio_compra) + "," +
-                                std::to_string(item.precio_venta) + "\n";
-            skt.sendall(linea.c_str(), linea.size());
-        }
-        skt.sendall("\n", 1);
+        enviar_tienda_texto(items);
     }
 }
 

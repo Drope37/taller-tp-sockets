@@ -39,6 +39,9 @@ private:
     uint8_t recibir_comando_binario(std::string& argumento);
     uint8_t recibir_comando_texto(std::string& argumento);
 
+    void enviar_tienda_binario(const std::vector<Item>& items);
+    void enviar_tienda_texto(const std::vector<Item>& items);
+
 public:
     explicit Protocolo(Socket skt, uint8_t modo);
 
